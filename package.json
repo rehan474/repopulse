@@ -1,0 +1,1 @@
+{"description":"Graphical GitHub analytics dashboard — health score, language charts, repo insights","keywords":["github","analytics","dashboard","developer-tools","visualisation"],"license":"MIT","name":"repopulse","scripts":{"start":"python3 -m http.server 5173","test":"node --test"},"type":"module","version":"1.0.0"}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
+<rect width="1200" height="630" fill="#070b16"/>
+<circle cx="180" cy="60" r="260" fill="#22d3ee" opacity=".16"/><circle cx="1080" cy="40" r="300" fill="#a78bfa" opacity=".16"/>
+<text x="70" y="150" font-family="system-ui,sans-serif" font-size="30" fill="#22d3ee" font-weight="700" letter-spacing="4">REPOPULSE</text>
+<text x="70" y="235" font-family="system-ui,sans-serif" font-size="64" fill="#eef2ff" font-weight="800">GitHub analytics,</text>
+<text x="70" y="315" font-family="system-ui,sans-serif" font-size="64" fill="#eef2ff" font-weight="800">visualised.</text>
+<text x="70" y="385" font-family="system-ui,sans-serif" font-size="27" fill="#9aa7c7">Language mix · stars · activity · profile health</text>
+<g font-family="system-ui,sans-serif">
+<rect x="70" y="440" width="300" height="110" rx="18" fill="#ffffff" opacity=".06"/><text x="95" y="490" font-size="24" fill="#9aa7c7">REPOSITORIES</text><text x="95" y="535" font-size="42" fill="#eef2ff" font-weight="800">16</text>
+<rect x="400" y="440" width="300" height="110" rx="18" fill="#ffffff" opacity=".06"/><text x="425" y="490" font-size="24" fill="#9aa7c7">HEALTH SCORE</text><text x="425" y="535" font-size="42" fill="#22d3ee" font-weight="800">86 / 100</text>
+<rect x="730" y="440" width="300" height="110" rx="18" fill="#ffffff" opacity=".06"/><text x="755" y="490" font-size="24" fill="#9aa7c7">TOTAL STARS</text><text x="755" y="535" font-size="42" fill="#fb7185" font-weight="800">42</text>
+</g>
+<circle cx="1010" cy="230" r="88" fill="none" stroke="#ffffff" stroke-opacity=".1" stroke-width="16"/>
+<circle cx="1010" cy="230" r="88" fill="none" stroke="url(#g)" stroke-width="16" stroke-linecap="round" stroke-dasharray="410 553" transform="rotate(-90 1010 230)"/>
+<text x="1010" y="245" text-anchor="middle" font-family="system-ui,sans-serif" font-size="52" fill="#eef2ff" font-weight="800">86</text>
+</svg>

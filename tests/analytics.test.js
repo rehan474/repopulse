@@ -1,0 +1,45 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { summariseRepos, repoHealth, toMarkdownReport } from "../src/analytics.js";
+
+const NOW = new Date("2026-12-16T00:00:00Z");
+const REPOS = [
+  { name: "a", description: "A tool", language: "TypeScript", stargazers_count: 10,
+    forks_count: 2, open_issues_count: 1, topics: ["cli"],
+    created_at: "2025-01-01T00:00:00Z", updated_at: "2026-12-01T00:00:00Z",
+    html_url: "https://github.com/x/a" },
+  { name: "b", description: "", language: "TypeScript", stargazers_count: 0,
+    forks_count: 0, open_issues_count: 0, topics: [],
+    created_at: "2024-01-01T00:00:00Z", updated_at: "2024-06-01T00:00:00Z",
+    html_url: "https://github.com/x/b" },
+  { name: "c", description: "Web app", language: "Vue", stargazers_count: 3,
+    forks_count: 1, open_issues_count: 0, topics: ["web"],
+    created_at: "2026-01-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z",
+    html_url: "https://github.com/x/c" },
+];
+
+test("summarises stars, languages and coverage", () => {
+  const s = summariseRepos(REPOS, NOW);
+  assert.equal(s.total, 3);
+  assert.equal(s.stars, 13);
+  assert.equal(s.topLanguages[0].name, "TypeScript");
+  assert.equal(s.descriptionCoverage, 67);
+  assert.equal(s.topRepos[0].name, "a");
+  assert.ok(s.health > 50);
+});
+
+test("empty profile is safe", () => {
+  const s = summariseRepos([], NOW);
+  assert.equal(s.health, 0);
+  assert.deepEqual(s.topLanguages, []);
+});
+
+test("repo health rewards documented, recent repos", () => {
+  assert.ok(repoHealth(REPOS[0], NOW) > repoHealth(REPOS[1], NOW));
+});
+
+test("markdown report includes key figures", () => {
+  const report = toMarkdownReport("x", summariseRepos(REPOS, NOW));
+  assert.match(report, /RepoPulse report: x/);
+  assert.match(report, /TypeScript: 2 repos/);
+});
