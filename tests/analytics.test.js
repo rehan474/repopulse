@@ -45,8 +45,8 @@ test("markdown report includes key figures", () => {
 });
 
 test("summarise handles an empty repository list", () => {
-  const s = summarise([], { followers: 0, following: 0 });
-  assert.equal(s.repoCount, 0);
+  const s = summariseRepos([]);
+  assert.equal(s.total, 0);
   assert.equal(s.health, 0);
   assert.deepEqual(s.topLanguages, []);
 });
