@@ -4,61 +4,99 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RepoPulse — GitHub Analytics Dashboard</title>
+<meta name="description" content="Graphical GitHub analytics dashboard: profile health, language mix, activity and repository insights.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="bg"></div>
-<header class="topbar">
-  <div class="brand"><span class="logo">◉</span><div><strong>RepoPulse</strong><small>GitHub analytics, visualised</small></div></div>
-  <button id="exportBtn" class="btn primary">Export report</button>
-</header>
-<main>
-  <section class="hero">
-    <div>
-      <p class="eyebrow">DEVELOPER PROFILE ANALYTICS</p>
-      <h1>See the health of any<br>GitHub profile at a glance.</h1>
-      <p class="sub">Languages, stars, activity, documentation coverage and per-repo health — charted live from the GitHub API. No sign-in, no uploads.</p>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="logo">◉</span><div><strong>RepoPulse</strong><small>Analytics studio</small></div></div>
+    <nav>
+      <a class="active" href="#overview">▦ Overview</a>
+      <a href="#languages">◐ Languages</a>
+      <a href="#activity">↗ Activity</a>
+      <a href="#repos">▤ Repositories</a>
+    </nav>
+    <div class="side-card">
+      <span>Live data</span>
+      <strong>GitHub API</strong>
+      <small>Public profiles · no sign-in</small>
+    </div>
+    <footer>Built by<br><a href="https://github.com/rehan474">Mohammad Rehan</a></footer>
+  </aside>
+
+  <main class="main" id="overview">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">DEVELOPER PROFILE ANALYTICS</p>
+        <h1>Profile command centre</h1>
+      </div>
       <form class="search" id="searchForm">
         <input id="username" value="rehan474" placeholder="GitHub username" autocomplete="off" aria-label="GitHub username">
         <button class="btn primary" type="submit">Analyse</button>
+        <button id="exportBtn" class="btn" type="button">Export</button>
       </form>
-      <p id="status" class="sub" role="status"></p>
-    </div>
-    <div class="health-card">
-      <svg viewBox="0 0 120 120" class="donut" aria-label="Profile health score">
-        <circle cx="60" cy="60" r="52" class="donut-bg"></circle>
-        <circle cx="60" cy="60" r="52" class="donut-value" id="healthRing"></circle>
-      </svg>
-      <div class="health-text"><strong id="healthScore">–</strong><span>profile health</span></div>
-    </div>
-  </section>
+    </header>
+    <p id="status" class="status" role="status"></p>
 
-  <section class="panel profile" id="profileCard" hidden>
-    <img id="avatar" class="avatar" alt="GitHub avatar">
-    <div><strong id="profileName"></strong><small id="profileMeta"></small></div>
-  </section>
+    <section class="hero-grid">
+      <article class="panel profile-panel">
+        <div class="profile">
+          <img id="avatar" class="avatar" alt="GitHub avatar">
+          <div><strong id="profileName">Loading…</strong><small id="profileMeta"></small></div>
+        </div>
+        <div class="profile-stats">
+          <div><span>Followers</span><strong id="kpiFollowers">–</strong></div>
+          <div><span>Following</span><strong id="kpiFollowing">–</strong></div>
+          <div><span>Docs coverage</span><strong id="kpiDocs">–</strong></div>
+        </div>
+      </article>
 
-  <section class="kpis">
-    <article><span>Repositories</span><strong id="kpiRepos">–</strong><small id="kpiRecent"></small></article>
-    <article><span>Total stars</span><strong id="kpiStars">–</strong><small id="kpiForks"></small></article>
-    <article><span>Followers</span><strong id="kpiFollowers">–</strong><small id="kpiFollowing"></small></article>
-    <article><span>Docs coverage</span><strong id="kpiDocs">–</strong><small>repos with descriptions</small></article>
-  </section>
+      <article class="panel health-panel">
+        <div class="donut-wrap">
+          <svg viewBox="0 0 120 120" class="donut" aria-label="Profile health score">
+            <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/>
+            </linearGradient></defs>
+            <circle cx="60" cy="60" r="52" class="donut-bg"></circle>
+            <circle cx="60" cy="60" r="52" class="donut-value" id="healthRing"></circle>
+          </svg>
+          <div class="health-text"><strong id="healthScore">–</strong><span>/ 100 health</span></div>
+        </div>
+        <div>
+          <h2>Profile health</h2>
+          <p>Documentation, recency, language diversity and community signal — one transparent score.</p>
+        </div>
+      </article>
+    </section>
 
-  <section class="grid">
-    <article class="panel"><h2>Language mix</h2><div id="languageChart" class="bars"></div></article>
-    <article class="panel"><h2>Repos created by year</h2><div id="yearChart" class="bars"></div></article>
-  </section>
+    <section class="kpis">
+      <article><span>Repositories</span><strong id="kpiRepos">–</strong><small id="kpiRecent"></small></article>
+      <article><span>Total stars</span><strong id="kpiStars">–</strong><small>across public repos</small></article>
+      <article><span>Forks</span><strong id="kpiForks">–</strong><small id="kpiIssues"></small></article>
+      <article><span>Languages</span><strong id="kpiLanguages">–</strong><small id="kpiTopLanguage"></small></article>
+    </section>
 
-  <section class="panel">
-    <h2>Top repositories</h2>
-    <div class="table-wrap"><table>
-      <thead><tr><th>Repository</th><th>Language</th><th>Stars</th><th>Forks</th><th>Health</th><th>Updated</th></tr></thead>
-      <tbody id="repoRows"></tbody>
-    </table></div>
-  </section>
-</main>
-<footer>RepoPulse · Built by Mohammad Rehan · Data from the public GitHub API</footer>
+    <section class="grid">
+      <article class="panel" id="languages">
+        <h2>Language mix</h2>
+        <div class="language-layout">
+          <div id="languageDonut" class="language-donut"><span id="languageCentre">–</span></div>
+          <div id="languageChart" class="bars"></div>
+        </div>
+      </article>
+      <article class="panel" id="activity">
+        <h2>Repositories created by year</h2>
+        <div id="yearChart" class="columns"></div>
+      </article>
+    </section>
+
+    <section class="panel" id="repos">
+      <div class="panel-head"><h2>Top repositories</h2><span class="pill">Ranked by stars</span></div>
+      <div id="repoCards" class="repo-cards"></div>
+    </section>
+  </main>
+</div>
 <script type="module" src="app.js"></script>
 </body>
 </html>

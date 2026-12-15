@@ -17,35 +17,50 @@ function render(user, repos) {
   summary = summariseRepos(repos);
   $("healthScore").textContent = summary.health;
   $("healthRing").style.strokeDashoffset = 327 - (327 * summary.health) / 100;
-  $("profileCard").hidden = false;
   $("avatar").src = user.avatar_url;
   $("profileName").textContent = user.name ? `${user.name} (@${user.login})` : `@${user.login}`;
   $("profileMeta").textContent = user.bio || "GitHub developer";
   $("kpiRepos").textContent = summary.total;
   $("kpiRecent").textContent = `${summary.recent} updated in the last 6 months`;
   $("kpiStars").textContent = summary.stars;
-  $("kpiForks").textContent = `${summary.forks} forks · ${summary.openIssues} open issues`;
+  $("kpiForks").textContent = summary.forks;
+  $("kpiIssues").textContent = `${summary.openIssues} open issues`;
+  $("kpiLanguages").textContent = summary.topLanguages.length;
+  $("kpiTopLanguage").textContent = summary.topLanguages[0] ? `top: ${summary.topLanguages[0].name}` : "no language data";
   $("kpiFollowers").textContent = user.followers ?? "–";
-  $("kpiFollowing").textContent = `following ${user.following ?? 0}`;
+  $("kpiFollowing").textContent = user.following ?? 0;
   $("kpiDocs").textContent = `${summary.descriptionCoverage}%`;
 
+  const colours = ["#22d3ee", "#a78bfa", "#34d399", "#fbbf24", "#fb7185", "#60a5fa"];
+  let acc = 0;
+  const segments = summary.topLanguages.slice(0, 6).map((l, i) => {
+    const from = acc; acc += l.pct;
+    return `${colours[i % colours.length]} ${from}% ${acc}%`;
+  });
+  $("languageDonut").style.background = segments.length
+    ? `conic-gradient(${segments.join(", ")}, rgba(255,255,255,.08) ${acc}% 100%)`
+    : "rgba(255,255,255,.08)";
+  $("languageCentre").textContent = summary.topLanguages[0]?.name ?? "—";
   $("languageChart").innerHTML = summary.topLanguages
     .map((l) => bar(l.name, l.pct, `${l.count} · ${l.pct}%`)).join("")
-    || "<p class='empty'>No language data.</p>";
+    || "<p>No language data.</p>";
 
   const maxYear = Math.max(1, ...summary.byYear.map((y) => y.count));
-  $("yearChart").innerHTML = summary.byYear
-    .map((y) => bar(y.year, (y.count / maxYear) * 100, y.count)).join("");
+  $("yearChart").innerHTML = summary.byYear.map((y) => `
+    <div class="column"><div class="column-bar" style="height:${Math.max(6, y.count / maxYear * 100)}%"></div>
+    <strong>${y.count}</strong><span>${esc(y.year)}</span></div>`).join("");
 
-  $("repoRows").innerHTML = summary.topRepos.map((r) => `<tr>
-    <td><a href="${esc(r.html_url)}" target="_blank" rel="noopener"><code>${esc(r.name)}</code></a>
-      ${r.description ? `<br><small>${esc(r.description)}</small>` : ""}</td>
-    <td>${esc(r.language) || "—"}</td>
-    <td>⭐ ${r.stargazers_count ?? 0}</td>
-    <td>${r.forks_count ?? 0}</td>
-    <td><span class="badge ${repoHealth(r) >= 70 ? "info" : repoHealth(r) >= 40 ? "warning" : "error"}">${repoHealth(r)}</span></td>
-    <td>${new Date(r.updated_at).toLocaleDateString("en-GB")}</td>
-  </tr>`).join("");
+  $("repoCards").innerHTML = summary.topRepos.map((r) => {
+    const health = repoHealth(r);
+    const cls = health >= 70 ? "good" : health >= 40 ? "mid" : "low";
+    return `<article class="repo-card">
+      <h3><a href="${esc(r.html_url)}" target="_blank" rel="noopener">${esc(r.name)}</a></h3>
+      <p>${esc(r.description) || "No description yet — add one to improve discoverability."}</p>
+      <div class="repo-meta"><span>${esc(r.language) || "—"}</span><span>⭐ ${r.stargazers_count ?? 0}</span>
+      <span>⑂ ${r.forks_count ?? 0}</span><span class="badge ${cls}">health ${health}</span></div>
+      <div class="repo-meta"><span>Updated ${new Date(r.updated_at).toLocaleDateString("en-GB")}</span></div>
+    </article>`;
+  }).join("");
 }
 
 async function analyse(username) {
