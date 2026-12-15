@@ -43,3 +43,17 @@ test("markdown report includes key figures", () => {
   assert.match(report, /RepoPulse report: x/);
   assert.match(report, /TypeScript: 2 repos/);
 });
+
+test("summarise handles an empty repository list", () => {
+  const s = summariseRepos([]);
+  assert.equal(s.total, 0);
+  assert.equal(s.health, 0);
+  assert.deepEqual(s.topLanguages, []);
+});
+
+test("repoHealth rewards description, topics and stars", () => {
+  const bare = { description: "", topics: [], stargazers_count: 0, updated_at: new Date().toISOString() };
+  const rich = { description: "A useful tool", topics: ["a", "b", "c"], stargazers_count: 50, updated_at: new Date().toISOString() };
+  assert.ok(repoHealth(rich) > repoHealth(bare));
+  assert.ok(repoHealth(rich) <= 100);
+});
