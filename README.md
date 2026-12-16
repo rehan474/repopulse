@@ -1,3 +1,9 @@
+<div align="center">
+
+![RepoPulse logo](docs/logo.svg)
+
+</div>
+
 # ◉ RepoPulse
 
 **GitHub analytics dashboard** — see the health of any GitHub profile at a glance: language mix, stars, activity, documentation coverage, and per-repository health, charted live from the public GitHub API.
