@@ -57,6 +57,8 @@ h1{font-size:clamp(2rem,4.5vw,3.2rem);margin:.15em 0 0;line-height:1.05}
 .column strong{color:var(--text)}
 .panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .pill{color:var(--accent);border:1px solid rgba(34,211,238,.35);border-radius:99px;padding:5px 12px;font-size:.8rem;font-weight:700}
+.sort-label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.85rem;font-weight:600}
+.sort-select{padding:8px 12px;border-radius:99px;border:1px solid rgba(34,211,238,.35);background:rgba(0,0,0,.35);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
 .repo-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:14px}
 .repo-card{background:rgba(0,0,0,.24);border:1px solid var(--border);border-radius:16px;padding:18px;display:grid;gap:10px;transition:transform .2s ease,border-color .2s ease}
 .repo-card:hover{transform:translateY(-3px);border-color:rgba(34,211,238,.5)}

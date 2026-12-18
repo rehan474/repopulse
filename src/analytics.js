@@ -1,5 +1,17 @@
 // RepoPulse analytics engine — pure functions, no DOM, fully testable.
 
+// Sort repositories without mutating the input. Unknown modes fall back to stars.
+export function sortRepos(repos, mode = "stars", now = new Date()) {
+  const byUpdated = (a, b) => new Date(b.updated_at) - new Date(a.updated_at);
+  const byName = (a, b) => String(a.name).localeCompare(String(b.name));
+  const comparators = {
+    stars: (a, b) => (b.stargazers_count ?? 0) - (a.stargazers_count ?? 0) || byUpdated(a, b) || byName(a, b),
+    updated: (a, b) => byUpdated(a, b) || byName(a, b),
+    health: (a, b) => repoHealth(b, now) - repoHealth(a, now) || byUpdated(a, b) || byName(a, b),
+  };
+  return [...repos].sort(comparators[mode] ?? comparators.stars);
+}
+
 export function summariseRepos(repos, now = new Date()) {
   const languages = {};
   let stars = 0, forks = 0, openIssues = 0, described = 0, recent = 0;
@@ -22,10 +34,7 @@ export function summariseRepos(repos, now = new Date()) {
     .map(([name, count]) => ({ name, count, pct: total ? Math.round(count / total * 100) : 0 }))
     .sort((a, b) => b.count - a.count);
 
-  const topRepos = [...repos]
-    .sort((a, b) => (b.stargazers_count ?? 0) - (a.stargazers_count ?? 0)
-      || new Date(b.updated_at) - new Date(a.updated_at))
-    .slice(0, 8);
+  const topRepos = sortRepos(repos, "stars", now).slice(0, 8);
 
   // Health: documentation, recency, language diversity, community signal.
   const health = total === 0 ? 0 : Math.round(
