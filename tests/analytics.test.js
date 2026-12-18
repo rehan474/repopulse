@@ -66,3 +66,21 @@ test("sortRepos sorts by stars, recency and health without mutating input", () =
   assert.deepEqual(names("unknown"), names("stars"));
   assert.deepEqual(REPOS.map((r) => r.name), ["a", "b", "c"]);
 });
+
+test("sortRepos treats missing or invalid updated_at as oldest, ties break by name", () => {
+  const base = { description: "Tool", language: "JavaScript", topics: ["cli"],
+    stargazers_count: 5, forks_count: 0, open_issues_count: 0 };
+  const repos = [
+    { ...base, name: "beta" },                                            // missing date
+    { ...base, name: "zeta", updated_at: "2026-12-01T00:00:00Z" },       // valid, recent
+    { ...base, name: "alpha", updated_at: "not-a-date" },                 // invalid date
+  ];
+  const names = (mode) => sortRepos(repos, mode, NOW).map((r) => r.name);
+  // Recency: valid date first; missing/invalid are oldest and tie-break by name.
+  assert.deepEqual(names("updated"), ["zeta", "alpha", "beta"]);
+  // Equal stars: same recency tie-break applies.
+  assert.deepEqual(names("stars"), ["zeta", "alpha", "beta"]);
+  // Health: zeta earns recency points; alpha and beta tie on health, then name.
+  assert.deepEqual(names("health"), ["zeta", "alpha", "beta"]);
+  assert.deepEqual(repos.map((r) => r.name), ["beta", "zeta", "alpha"]);
+});

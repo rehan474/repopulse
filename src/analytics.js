@@ -2,7 +2,12 @@
 
 // Sort repositories without mutating the input. Unknown modes fall back to stars.
 export function sortRepos(repos, mode = "stars", now = new Date()) {
-  const byUpdated = (a, b) => new Date(b.updated_at) - new Date(a.updated_at);
+  // Missing/invalid dates count as oldest, so they never win a recency tie-break.
+  const updatedMs = (r) => {
+    const ms = Date.parse(r.updated_at);
+    return Number.isNaN(ms) ? -Infinity : ms;
+  };
+  const byUpdated = (a, b) => updatedMs(b) - updatedMs(a);
   const byName = (a, b) => String(a.name).localeCompare(String(b.name));
   const comparators = {
     stars: (a, b) => (b.stargazers_count ?? 0) - (a.stargazers_count ?? 0) || byUpdated(a, b) || byName(a, b),
