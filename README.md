@@ -15,7 +15,7 @@
 - 📊 **Profile health score** — a weighted score from documentation coverage, recent activity, language diversity, and community signal, visualised as an animated donut
 - 🎨 **Language mix chart** — what a developer actually builds with, by repository share
 - 📈 **Activity timeline** — repositories created per year
-- 🏆 **Top repositories table** — stars, forks, last update, and a per-repo health badge
+- 🏆 **Top repositories** — stars, forks, last update, and a per-repo health badge; sort by stars, recent updates, or health score
 - 🔎 **Any username** — analyse any public GitHub profile, no sign-in required
 - 📝 **Markdown export** — download a shareable profile report
 - ✅ **Tested engine** — pure analytics functions with a `node:test` suite and GitHub Actions CI

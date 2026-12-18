@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { summariseRepos, repoHealth, toMarkdownReport } from "../src/analytics.js";
+import { summariseRepos, repoHealth, sortRepos, toMarkdownReport } from "../src/analytics.js";
 
 const NOW = new Date("2026-12-16T00:00:00Z");
 const REPOS = [
@@ -56,4 +56,31 @@ test("repoHealth rewards description, topics and stars", () => {
   const rich = { description: "A useful tool", topics: ["a", "b", "c"], stargazers_count: 50, updated_at: new Date().toISOString() };
   assert.ok(repoHealth(rich) > repoHealth(bare));
   assert.ok(repoHealth(rich) <= 100);
+});
+
+test("sortRepos sorts by stars, recency and health without mutating input", () => {
+  const names = (mode) => sortRepos(REPOS, mode, NOW).map((r) => r.name);
+  assert.deepEqual(names("stars"), ["a", "c", "b"]);
+  assert.deepEqual(names("updated"), ["a", "c", "b"]);
+  assert.equal(names("health")[0], "a");
+  assert.deepEqual(names("unknown"), names("stars"));
+  assert.deepEqual(REPOS.map((r) => r.name), ["a", "b", "c"]);
+});
+
+test("sortRepos treats missing or invalid updated_at as oldest, ties break by name", () => {
+  const base = { description: "Tool", language: "JavaScript", topics: ["cli"],
+    stargazers_count: 5, forks_count: 0, open_issues_count: 0 };
+  const repos = [
+    { ...base, name: "beta" },                                            // missing date
+    { ...base, name: "zeta", updated_at: "2026-12-01T00:00:00Z" },       // valid, recent
+    { ...base, name: "alpha", updated_at: "not-a-date" },                 // invalid date
+  ];
+  const names = (mode) => sortRepos(repos, mode, NOW).map((r) => r.name);
+  // Recency: valid date first; missing/invalid are oldest and tie-break by name.
+  assert.deepEqual(names("updated"), ["zeta", "alpha", "beta"]);
+  // Equal stars: same recency tie-break applies.
+  assert.deepEqual(names("stars"), ["zeta", "alpha", "beta"]);
+  // Health: zeta earns recency points; alpha and beta tie on health, then name.
+  assert.deepEqual(names("health"), ["zeta", "alpha", "beta"]);
+  assert.deepEqual(repos.map((r) => r.name), ["beta", "zeta", "alpha"]);
 });
