@@ -100,7 +100,15 @@
     </section>
 
     <section class="panel" id="repos">
-      <div class="panel-head"><h2>Top repositories</h2><span class="pill">Ranked by stars</span></div>
+      <div class="panel-head"><h2>Top repositories</h2>
+        <label class="sort-label">Sort by
+          <select id="repoSort" class="sort-select" aria-label="Sort repositories">
+            <option value="stars" selected>Stars</option>
+            <option value="updated">Recently updated</option>
+            <option value="health">Health score</option>
+          </select>
+        </label>
+      </div>
       <div id="repoCards" class="repo-cards"></div>
     </section>
   </main>

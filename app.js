@@ -1,4 +1,4 @@
-import { summariseRepos, repoHealth, toMarkdownReport } from "./src/analytics.js";
+import { summariseRepos, repoHealth, sortRepos, toMarkdownReport } from "./src/analytics.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
@@ -6,6 +6,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
 
 let currentUser = "rehan474";
 let summary = null;
+let currentRepos = [];
 
 function bar(label, pct, value) {
   return `<div class="bar-row"><span>${esc(label)}</span>
@@ -13,7 +14,23 @@ function bar(label, pct, value) {
     <span>${esc(value)}</span></div>`;
 }
 
+function renderRepoCards() {
+  const mode = $("repoSort")?.value ?? "stars";
+  $("repoCards").innerHTML = sortRepos(currentRepos, mode).slice(0, 8).map((r) => {
+    const health = repoHealth(r);
+    const cls = health >= 70 ? "good" : health >= 40 ? "mid" : "low";
+    return `<article class="repo-card">
+      <h3><a href="${esc(r.html_url)}" target="_blank" rel="noopener">${esc(r.name)}</a></h3>
+      <p>${esc(r.description) || "No description yet — add one to improve discoverability."}</p>
+      <div class="repo-meta"><span>${esc(r.language) || "—"}</span><span>⭐ ${r.stargazers_count ?? 0}</span>
+      <span>⑂ ${r.forks_count ?? 0}</span><span class="badge ${cls}">health ${health}</span></div>
+      <div class="repo-meta"><span>Updated ${new Date(r.updated_at).toLocaleDateString("en-GB")}</span></div>
+    </article>`;
+  }).join("") || "<p>No public repositories found.</p>";
+}
+
 function render(user, repos) {
+  currentRepos = repos;
   summary = summariseRepos(repos);
   $("healthScore").textContent = summary.health;
   $("healthRing").style.strokeDashoffset = 327 - (327 * summary.health) / 100;
@@ -50,17 +67,7 @@ function render(user, repos) {
     <div class="column"><div class="column-bar" style="height:${Math.max(6, y.count / maxYear * 100)}%"></div>
     <strong>${y.count}</strong><span>${esc(y.year)}</span></div>`).join("");
 
-  $("repoCards").innerHTML = summary.topRepos.map((r) => {
-    const health = repoHealth(r);
-    const cls = health >= 70 ? "good" : health >= 40 ? "mid" : "low";
-    return `<article class="repo-card">
-      <h3><a href="${esc(r.html_url)}" target="_blank" rel="noopener">${esc(r.name)}</a></h3>
-      <p>${esc(r.description) || "No description yet — add one to improve discoverability."}</p>
-      <div class="repo-meta"><span>${esc(r.language) || "—"}</span><span>⭐ ${r.stargazers_count ?? 0}</span>
-      <span>⑂ ${r.forks_count ?? 0}</span><span class="badge ${cls}">health ${health}</span></div>
-      <div class="repo-meta"><span>Updated ${new Date(r.updated_at).toLocaleDateString("en-GB")}</span></div>
-    </article>`;
-  }).join("");
+  renderRepoCards();
 }
 
 async function analyse(username) {
@@ -96,5 +103,7 @@ $("exportBtn").addEventListener("click", () => {
   a.click();
   URL.revokeObjectURL(a.href);
 });
+
+$("repoSort").addEventListener("change", renderRepoCards);
 
 analyse(currentUser);
