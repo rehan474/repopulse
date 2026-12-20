@@ -1,4 +1,4 @@
-import { summariseRepos, repoHealth, sortRepos, toMarkdownReport } from "./src/analytics.js";
+import { summariseRepos, repoHealth, sortRepos, toMarkdownReport } from "./src/analytics.js?v=20261221";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
